@@ -2,97 +2,127 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Bill of Supply – Sandeep Rice & General Stores</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --black:#0d0d0d;
-  --bd:2px solid #0d0d0d;
-  --bdt:1.5px solid #0d0d0d;
-  --bg:#c8c2b4;
-  --hd:#e4e4e4;
-  --yw:#fffde7;
-  --fn:'Courier New',Courier,monospace;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --bg: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  --bill-bg: #ffffff;
+  --bd-color: #cbd5e1;
+  --bd: 1.5px solid var(--bd-color);
+  --bdt: 1.5px solid var(--bd-color);
+  --hd: #f8fafc;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --focus-bg: #eff6ff;
+  --fn: 'Inter', sans-serif;
+  --shadow: 0 10px 40px -10px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.05);
 }
-body{background:var(--bg);font-family:var(--fn);display:flex;flex-direction:column;align-items:center;padding:20px 10px 80px;min-height:100vh;}
+body{
+  background: var(--bg);
+  font-family: var(--fn);
+  color: var(--text);
+  display:flex;flex-direction:column;align-items:center;padding:30px 10px 80px;min-height:100vh;
+}
 
 /* Toast */
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#111;color:#fff;padding:10px 22px;font-family:var(--fn);font-size:12px;font-weight:700;border-radius:3px;transition:transform .3s;pointer-events:none;z-index:999;}
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:#1e293b;color:#fff;padding:12px 24px;font-size:14px;font-weight:500;border-radius:8px;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);transition:transform .3s cubic-bezier(0.4, 0, 0.2, 1);pointer-events:none;z-index:999;}
 #toast.show{transform:translateX(-50%) translateY(0);}
 
 /* Toolbar */
-.toolbar{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;justify-content:center;width:min(720px,100%);}
-.btn{flex:1;min-width:100px;max-width:180px;padding:11px 10px;border:var(--bd);border-radius:2px;font-family:var(--fn);font-size:11px;font-weight:700;letter-spacing:.07em;cursor:pointer;text-transform:uppercase;transition:opacity .15s,transform .1s;}
-.btn:hover{opacity:.8;}.btn:active{transform:scale(.97);}
-.btn-pdf{background:var(--black);color:#fff;}
-.btn-jpg{background:#fff;color:var(--black);}
-.btn-print{background:#f0f0f0;color:var(--black);}
-.btn-reset{background:#fff0f0;color:#900;border-color:#a00;}
+.toolbar{display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;justify-content:center;width:min(800px,100%);}
+.btn{
+  flex:1;min-width:120px;max-width:160px;padding:12px 16px;
+  border:none;border-radius:8px;font-family:var(--fn);font-size:13px;font-weight:600;letter-spacing:.03em;cursor:pointer;
+  transition:all .2s ease;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 4px 6px rgba(0,0,0,0.1);}
+.btn:active{transform:translateY(0);}
+.btn-pdf{background:linear-gradient(135deg, #3b82f6, #2563eb);color:#fff;}
+.btn-jpg{background:linear-gradient(135deg, #10b981, #059669);color:#fff;}
+.btn-print{background:linear-gradient(135deg, #64748b, #475569);color:#fff;}
+.btn-reset{background:#fee2e2;color:#b91c1c;}
+.btn-reset:hover{background:#fecaca;}
 
 /* Bill */
-#bill{background:#fff;width:min(720px,100%);padding:clamp(12px,4vw,26px) clamp(10px,4vw,26px) clamp(14px,4vw,26px);border:var(--bd);box-shadow:5px 5px 0 var(--black);position:relative;overflow:hidden;}
-.wm{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-28deg);font-size:clamp(50px,14vw,110px);font-weight:900;color:rgba(0,0,0,.03);pointer-events:none;user-select:none;white-space:nowrap;z-index:0;}
+#bill{
+  background:var(--bill-bg);width:min(800px,100%);
+  padding:clamp(20px,4vw,40px) clamp(16px,4vw,40px);
+  border-radius:12px;
+  box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+}
+.wm{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-20deg);font-size:clamp(60px,15vw,140px);font-weight:900;color:rgba(15,23,42,.02);pointer-events:none;user-select:none;white-space:nowrap;z-index:0;letter-spacing: -0.05em;}
 .bi{position:relative;z-index:1;}
 
-/* === KEY FIX: inputs use padding-top so text sits ABOVE the border line === */
+/* Inputs */
 .ei{
   border:none;
-  border-bottom:1.5px dashed #aaa;
+  border-bottom:1.5px solid #e2e8f0;
   background:transparent;
   font-family:var(--fn);
   font-size:inherit;
   font-weight:inherit;
-  color:inherit;
+  color:var(--primary);
   outline:none;
-  padding:0 2px 2px 2px;   /* bottom padding lifts text above line */
+  padding:4px 2px;
   line-height:1.4;
-  transition:border-color .2s,background .2s;
+  transition:all .2s ease;
   vertical-align:baseline;
 }
-.ei:focus{border-bottom-color:#000;background:var(--yw);}
-.ei:hover{border-bottom-color:#555;}
+.ei:focus{border-bottom-color:var(--primary);background:var(--focus-bg);color:var(--primary-hover);}
+.ei:hover{border-bottom-color:#94a3b8;}
+.ei::placeholder { color: #cbd5e1; font-weight: 400; }
 
 /* For export: hide dashed line, show solid underline only when capturing */
-.exporting .ei{border-bottom:none !important;background:transparent !important;}
+.exporting .ei{border-bottom:none !important;background:transparent !important;color:var(--text) !important;}
 
 /* Static text (non-editable) */
-.st{font-family:var(--fn);font-size:inherit;font-weight:inherit;color:inherit;}
+.st{font-family:var(--fn);font-size:inherit;font-weight:inherit;color:var(--text-muted);}
 
 /* Header */
-.hdr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;font-size:clamp(9px,2.2vw,12px);font-weight:700;letter-spacing:.04em;padding-bottom:8px;border-bottom:2.5px solid #000;margin-bottom:10px;}
+.hdr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:clamp(11px,2.2vw,13px);font-weight:600;letter-spacing:.02em;padding-bottom:12px;border-bottom:2px solid var(--text);margin-bottom:16px;}
 
 /* Store name/addr */
-.sname{font-size:clamp(15px,5vw,25px);font-weight:900;letter-spacing:.02em;line-height:1.15;text-transform:uppercase;margin-bottom:4px;}
-.saddr{font-size:clamp(9px,2.2vw,11px);font-weight:600;margin-bottom:13px;text-transform:uppercase;line-height:1.5;}
+.sname{font-size:clamp(18px,5vw,28px);font-weight:900;letter-spacing:.01em;line-height:1.2;text-transform:uppercase;margin-bottom:6px;color:var(--text);}
+.saddr{font-size:clamp(10px,2.2vw,12px);font-weight:500;margin-bottom:20px;text-transform:uppercase;line-height:1.5;color:var(--text-muted);}
 
 /* Bill title */
-.btitle{border:var(--bd);text-align:center;font-size:clamp(10px,2.5vw,13px);font-weight:900;letter-spacing:.14em;padding:6px 0;background:var(--hd);}
+.btitle{border:var(--bd);border-radius: 6px;text-align:center;font-size:clamp(12px,2.5vw,14px);font-weight:700;letter-spacing:.1em;padding:8px 0;background:var(--hd);margin-bottom:16px;text-transform: uppercase;}
 
 /* Inv grid */
-.igrid{display:grid;grid-template-columns:1fr 1fr 1.5fr;border:var(--bd);border-top:none;}
-.icell{padding:clamp(5px,2vw,9px) clamp(6px,2vw,11px);border-right:var(--bdt);font-size:clamp(9px,2vw,12px);}
+.igrid{display:grid;grid-template-columns:1fr 1fr 1.5fr;border:var(--bd);border-radius:6px;overflow:hidden;margin-bottom:16px;}
+.icell{padding:clamp(8px,2vw,12px);border-right:var(--bdt);font-size:clamp(10px,2vw,13px);}
 .icell:last-child{border-right:none;}
-.lbl{font-weight:700;font-size:clamp(8px,1.8vw,10px);display:block;margin-bottom:3px;letter-spacing:.04em;}
-.vbig{font-size:clamp(12px,3.5vw,16px);font-weight:900;display:block;margin-bottom:2px;}
-.vsub{font-size:clamp(9px,2.2vw,11px);font-weight:600;display:block;}
+.lbl{font-weight:600;font-size:clamp(9px,1.8vw,11px);display:block;margin-bottom:4px;letter-spacing:.02em;color:var(--text-muted);text-transform: uppercase;}
+.vbig{font-size:clamp(14px,3.5vw,18px);font-weight:700;display:block;margin-bottom:2px;color:var(--text);}
+.vsub{font-size:clamp(10px,2.2vw,12px);font-weight:500;display:block;}
 .ei.vbig{width:90%;}
 .ei.vsub{width:80%;}
 
 /* Customer */
-.crow{border:var(--bd);border-top:none;padding:clamp(6px,2vw,9px) clamp(6px,2vw,11px);font-size:clamp(11px,2.8vw,14px);font-weight:700;letter-spacing:.03em;margin-bottom:12px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;}
-.crow .lbl{font-size:clamp(9px,2vw,11px);margin-right:6px;white-space:nowrap;margin-bottom:0;}
-.crow .ei{flex:1;min-width:100px;}
+.crow{border:var(--bd);border-radius:6px;padding:clamp(8px,2vw,12px);font-size:clamp(12px,2.8vw,15px);font-weight:600;margin-bottom:20px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+.crow .lbl{font-size:clamp(10px,2vw,12px);margin-right:4px;white-space:nowrap;margin-bottom:0;}
+.crow .ei{flex:1;min-width:100px;font-size: clamp(14px, 3vw, 16px); font-weight: 700;}
 
 /* Table */
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;}
-table{width:100%;border-collapse:collapse;border:var(--bd);font-size:clamp(10px,2.4vw,13px);}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch; border-radius: 6px; border: var(--bd); margin-bottom: 16px;}
+table{width:100%;border-collapse:collapse;font-size:clamp(11px,2.4vw,14px);}
 thead tr{background:var(--hd);}
-th{border:var(--bdt);padding:clamp(5px,1.5vw,7px) clamp(3px,1.5vw,7px);font-size:clamp(8px,1.9vw,10px);font-weight:900;letter-spacing:.05em;text-align:center;text-transform:uppercase;vertical-align:middle;}
-td{border:var(--bdt);padding:clamp(8px,2vw,12px) clamp(4px,1.5vw,8px);vertical-align:middle;text-align:center;}
+th{border-bottom:var(--bdt);border-right:var(--bdt);padding:clamp(8px,1.5vw,10px) clamp(6px,1.5vw,10px);font-size:clamp(9px,1.9vw,11px);font-weight:700;letter-spacing:.03em;text-align:center;text-transform:uppercase;color:var(--text-muted);}
+th:last-child{border-right:none;}
+td{border-bottom:var(--bdt);border-right:var(--bdt);padding:clamp(6px,2vw,10px) clamp(6px,1.5vw,10px);text-align:center;}
+td:last-child{border-right:none;}
 td:first-child{text-align:left;}
+tr:last-child td{border-bottom:none;}
 
 /* CRITICAL: table inputs must fill cell cleanly */
 td input.ei{
@@ -100,68 +130,83 @@ td input.ei{
   text-align:center;
   display:block;
   box-sizing:border-box;
+  color: var(--text);
 }
-td:first-child input.ei{text-align:left;font-weight:700;}
-td.ac input.ei{font-weight:900;}
+td:first-child input.ei{text-align:left;font-weight:600;}
+td.ac input.ei{font-weight:700; color: var(--primary);}
 
 /* Add/del */
-.arb{background:none;border:1.5px dashed #bbb;width:100%;padding:clamp(6px,2vw,9px);cursor:pointer;font-size:clamp(10px,2.2vw,12px);color:#888;font-family:var(--fn);letter-spacing:.05em;transition:all .15s;}
-.arb:hover{background:#f8f8f8;color:#333;border-color:#888;}
-.db{background:none;border:none;cursor:pointer;color:#ccc;font-size:clamp(14px,3vw,17px);line-height:1;transition:color .15s;padding:4px 6px;}
-.db:hover{color:#c00;}
+.arb{background:none;border:1.5px dashed #cbd5e1;border-radius: 6px;width:100%;padding:clamp(10px,2vw,14px);cursor:pointer;font-size:clamp(12px,2.2vw,14px);font-weight:600;color:var(--primary);font-family:var(--fn);transition:all .2s ease; margin-bottom: 16px; display: flex; justify-content: center; align-items: center; gap: 6px;}
+.arb:hover{background:var(--focus-bg);border-color:var(--primary);}
+.db{background:none;border:none;cursor:pointer;color:#94a3b8;font-size:clamp(16px,3vw,20px);line-height:1;transition:all .2s ease;padding:4px 8px; border-radius: 4px;}
+.db:hover{color:#ef4444; background: #fee2e2;}
 
 /* Total */
-.tbar{display:flex;border:var(--bd);border-top:none;align-items:stretch;flex-wrap:wrap;}
-.tlbl{font-weight:900;font-size:clamp(10px,2.4vw,12px);padding:clamp(8px,2vw,11px) clamp(6px,2vw,11px);min-width:58px;display:flex;align-items:center;border-right:var(--bdt);white-space:nowrap;}
-.twords{flex:1;font-size:clamp(9px,2.2vw,11px);font-weight:700;padding:clamp(8px,2vw,11px) clamp(6px,2vw,11px);text-transform:uppercase;border-right:var(--bdt);word-break:break-word;line-height:1.5;min-width:0;}
-.tnum{font-weight:900;font-size:clamp(12px,3vw,15px);padding:clamp(8px,2vw,11px) clamp(8px,2vw,13px);min-width:clamp(80px,22vw,130px);display:flex;align-items:center;justify-content:flex-end;white-space:nowrap;}
+.tbar{display:flex;border:var(--bd);border-radius:6px;align-items:stretch;flex-wrap:wrap; overflow: hidden; margin-bottom: 16px;}
+.tlbl{font-weight:700;font-size:clamp(11px,2.4vw,13px);padding:clamp(10px,2vw,14px);min-width:70px;display:flex;align-items:center;border-right:var(--bdt);white-space:nowrap;background:var(--hd);color:var(--text-muted);text-transform:uppercase;}
+.twords{flex:1;font-size:clamp(11px,2.2vw,13px);font-weight:600;padding:clamp(10px,2vw,14px);text-transform:uppercase;border-right:var(--bdt);word-break:break-word;line-height:1.5;min-width:0;color:var(--text);}
+.tnum{font-weight:800;font-size:clamp(16px,3vw,20px);padding:clamp(10px,2vw,14px);min-width:clamp(100px,22vw,150px);display:flex;align-items:center;justify-content:flex-end;white-space:nowrap;background:var(--focus-bg);color:var(--primary);}
 
 /* Footer */
-.fmeta{border:var(--bd);border-top:none;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;padding:clamp(6px,2vw,9px) clamp(6px,2vw,11px);font-size:clamp(9px,2.2vw,11px);font-weight:700;line-height:1.9;}
+.fmeta{border:var(--bd);border-radius:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:clamp(10px,2vw,14px);font-size:clamp(10px,2.2vw,12px);font-weight:500;line-height:1.8; margin-bottom: 16px; color:var(--text-muted);}
 
 /* Sign */
-.srow{border:var(--bd);margin-top:10px;display:flex;justify-content:space-between;align-items:flex-end;padding:clamp(8px,2vw,11px) clamp(6px,2vw,11px);font-size:clamp(10px,2.4vw,12px);font-weight:700;flex-wrap:wrap;gap:8px;}
-.psig{font-size:clamp(11px,2.8vw,13px);font-weight:900;letter-spacing:.05em;}
+.srow{border:var(--bd);border-radius:6px;display:flex;justify-content:space-between;align-items:flex-end;padding:clamp(12px,2vw,16px);font-size:clamp(11px,2.4vw,13px);font-weight:600;flex-wrap:wrap;gap:12px; margin-top: 10px;}
+.psig{font-size:clamp(12px,2.8vw,14px);font-weight:800;letter-spacing:.02em;color:var(--text);}
 
 /* Mobile cards */
 .mcards{display:none;}
-.mcard{border:var(--bd);margin-bottom:8px;border-radius:2px;background:#fff;}
-.mhead{background:var(--hd);padding:8px 10px;display:flex;justify-content:space-between;align-items:center;border-bottom:var(--bd);}
-.mhead input.ei{flex:1;font-weight:700;font-size:13px;}
+.mcard{border:var(--bd);margin-bottom:12px;border-radius:8px;background:#fff;box-shadow: 0 2px 8px rgba(0,0,0,0.04); overflow: hidden;}
+.mhead{background:var(--hd);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:var(--bdt);}
+.mhead input.ei{flex:1;font-weight:700;font-size:14px; color: var(--text);}
 .mbody{display:grid;grid-template-columns:1fr 1fr;}
-.mf{padding:9px 10px;border-right:var(--bdt);border-bottom:var(--bdt);}
+.mf{padding:10px 14px;border-right:var(--bdt);border-bottom:var(--bdt);}
 .mf:nth-child(even){border-right:none;}
-.mf.full{grid-column:1/-1;border-right:none;border-bottom:none;}
-.mlbl{font-size:9px;font-weight:900;letter-spacing:.05em;color:#555;text-transform:uppercase;margin-bottom:3px;}
-.mf input.ei{width:100%;font-size:13px;font-weight:700;}
+.mf.full{grid-column:1/-1;border-right:none;border-bottom:none; background: var(--focus-bg);}
+.mlbl{font-size:10px;font-weight:600;letter-spacing:.02em;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px;}
+.mf input.ei{width:100%;font-size:14px;font-weight:600;}
+.mf.full input.ei { font-size: 18px; font-weight: 800; color: var(--primary); }
 
 /* Responsive */
-@media(max-width:520px){
-  body{padding:10px 6px 80px;}
+@media(max-width:600px){
+  body{padding:16px 8px 80px;}
   .tw.dt{display:none;}
   .mcards{display:block;}
-  .mobadd{display:block!important;}
+  .mobadd{display:flex!important;}
   .tbar{flex-direction:column;}
   .tlbl{border-right:none;border-bottom:var(--bdt);}
   .twords{border-right:none;border-bottom:var(--bdt);}
-  .tnum{justify-content:flex-start;}
-  .fmeta{flex-direction:column;}
+  .tnum{justify-content:flex-start; background: transparent; padding-top: 8px;}
+  .fmeta{flex-direction:column; gap: 4px;}
   .fmeta .rc{text-align:left!important;}
-  .srow{flex-direction:column;align-items:flex-start;}
+  .srow{flex-direction:column;align-items:flex-start; gap: 24px;}
   .igrid{grid-template-columns:1fr 1fr;}
   .icell:nth-child(3){grid-column:1/-1;border-top:var(--bdt);border-right:none;}
 }
-@media(min-width:521px) and (max-width:768px){
-  .tw.dt th,.tw.dt td{font-size:11px;padding:6px 4px;}
+@media(min-width:601px) and (max-width:768px){
+  .tw.dt th,.tw.dt td{font-size:12px;padding:8px 6px;}
 }
 @media print{
-  body{background:#fff;padding:0;}
-  #bill{box-shadow:none;width:100%;}
+  body{background:#fff;padding:0;font-family:var(--fn);} 
+  #bill{box-shadow:none;width:100%;border: none; padding: 0;}
   .toolbar,.db,.arb,.mobadd{display:none!important;}
   .mcards{display:none!important;}
-  .tw.dt{display:block!important;}
-  .ei{border-bottom:none!important;background:transparent!important;}
+  .tw.dt{display:block!important; border: 1.5px solid #000; border-radius: 0; margin-bottom: 0;}
+  .ei{border-bottom:none!important;background:transparent!important; color: #000 !important;}
   #toast{display:none;}
+  
+  /* Make sure borders are sharp for print */
+  :root {
+    --bd-color: #000;
+    --text: #000;
+    --text-muted: #000;
+    --hd: #fff;
+    --primary: #000;
+    --focus-bg: #fff;
+  }
+  .btitle, .igrid, .crow, .tbar, .fmeta, .srow { border: 1.5px solid #000; border-radius: 0; }
+  .icell, th, td, .tlbl, .twords, .mf, .mhead { border-color: #000; }
+  th { border-bottom: 2px solid #000; }
 }
 </style>
 </head>
@@ -196,12 +241,12 @@ td.ac input.ei{font-weight:900;}
   <div class="igrid">
     <div class="icell">
       <span class="lbl">INV NO:</span>
-      <input class="ei vbig" id="f-invno" value="913">
+      <input class="ei vbig" id="f-invno" value="">
       <input class="ei vsub" id="f-invyr" value="2025/26">
     </div>
     <div class="icell">
       <span class="lbl">DATE :</span>
-      <input class="ei vbig" id="f-date" value="08/11/25">
+      <input class="ei vbig" id="f-date" value="">
     </div>
     <div class="icell">
       <span class="lbl">STATE : ANDHRA PRADESH</span>
@@ -212,7 +257,7 @@ td.ac input.ei{font-weight:900;}
   <!-- Customer EDITABLE -->
   <div class="crow">
     <span class="lbl">SRI :</span>
-    <input class="ei" id="f-cust" value="S.N.V SUJITH" style="flex:1;min-width:100px;">
+    <input class="ei" id="f-cust" value="" style="flex:1;min-width:100px;">
   </div>
 
   <!-- Desktop table -->
@@ -221,12 +266,12 @@ td.ac input.ei{font-weight:900;}
       <thead>
         <tr>
           <th style="width:28%;text-align:left;">Description</th>
-          <th style="width:10%;">UMO<br><span style="font-weight:500;font-size:8px;">(Bags)</span></th>
-          <th style="width:9%;">QTY<br>Bags</th>
-          <th style="width:9%;">KGS</th>
-          <th style="width:10%;">Rate<br>₹/Kg</th>
-          <th style="width:18%;">Amount ₹</th>
-          <th style="width:5%;">✕</th>
+          <th style="width:10%;">UMO</th>
+          <th style="width:11%;">No. of<br>Bags</th>
+          <th style="width:11%;">Weight/Bag<br>(Kgs)</th>
+          <th style="width:12%;">Rate<br>₹/Kg</th>
+          <th style="width:20%;">Amount ₹</th>
+          <th style="width:8%;">✕</th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
@@ -240,7 +285,7 @@ td.ac input.ei{font-weight:900;}
 
   <!-- Mobile cards -->
   <div class="mcards" id="mcards"></div>
-  <button class="arb mobadd" onclick="addRow()" style="display:none;margin-bottom:0;">＋ Add Item Row</button>
+  <button class="arb mobadd" onclick="addRow()" style="display:none;margin-bottom:16px;">＋ Add Item Row</button>
 
   <!-- Total -->
   <div class="tbar">
@@ -292,12 +337,11 @@ function n2w(n){
 
 /* ── Row state ── */
 let rows=[];
-const isMob=()=>window.innerWidth<=520;
+const isMob=()=>window.innerWidth<=600;
 
 /* ── Render rows (DOES NOT WIPE FOCUSED INPUT) ── */
 function renderDesk(){
   const tb=document.getElementById('tbody');
-  // Only re-render if row count changed; else just sync values
   if(tb.rows.length!==rows.length){
     tb.innerHTML='';
     rows.forEach((_,i)=>tb.appendChild(makeDesktopRow(i)));
@@ -306,14 +350,13 @@ function renderDesk(){
 function makeDesktopRow(i){
   const r=rows[i];
   const tr=document.createElement('tr');
-  // Each input wired directly — NO render() call on input
   tr.innerHTML=`
     <td><input class="ei" placeholder="Item name" value="${esc(r.name)}"></td>
-    <td><input class="ei" placeholder="27" value="${esc(r.umo)}" style="width:85%;text-align:center;"></td>
+    <td><input class="ei" placeholder="e.g. 27" value="${esc(r.umo)}" style="width:85%;text-align:center;"></td>
     <td><input class="ei" placeholder="0"  value="${esc(r.qty)}" style="width:85%;text-align:center;"></td>
     <td><input class="ei" placeholder="0"  value="${esc(r.kgs)}" style="width:85%;text-align:center;"></td>
     <td><input class="ei" placeholder="0"  value="${esc(r.rate)}" style="width:85%;text-align:center;"></td>
-    <td class="ac"><input class="ei" placeholder="0" value="${esc(r.amt)}" style="width:100%;text-align:center;font-weight:900;"></td>
+    <td class="ac"><input class="ei" placeholder="0" value="${esc(r.amt)}" style="width:100%;text-align:center;font-weight:700;"></td>
     <td><button class="db" data-i="${i}">✕</button></td>`;
   const ins=tr.querySelectorAll('input');
   ins[0].addEventListener('input',function(){rows[i].name=this.value;});
@@ -328,7 +371,7 @@ function makeDesktopRow(i){
 
 function renderMob(){
   const wrap=document.getElementById('mcards');
-  if(wrap.children.length===rows.length) return; // only re-render on count change
+  if(wrap.children.length===rows.length) return; 
   wrap.innerHTML='';
   rows.forEach((_,i)=>wrap.appendChild(makeMobCard(i)));
 }
@@ -338,15 +381,15 @@ function makeMobCard(i){
   d.className='mcard';
   d.innerHTML=`
     <div class="mhead">
-      <input class="ei" placeholder="Item name" value="${esc(r.name)}" style="flex:1;font-weight:700;font-size:13px;">
+      <input class="ei" placeholder="Item name" value="${esc(r.name)}" style="flex:1;font-weight:700;font-size:14px;">
       <button class="db" data-i="${i}">✕</button>
     </div>
     <div class="mbody">
-      <div class="mf"><div class="mlbl">UMO (Bags)</div><input class="ei" value="${esc(r.umo)}" placeholder="27"></div>
-      <div class="mf"><div class="mlbl">QTY Bags</div><input class="ei" value="${esc(r.qty)}" placeholder="0"></div>
-      <div class="mf"><div class="mlbl">KGS</div><input class="ei" value="${esc(r.kgs)}" placeholder="0"></div>
+      <div class="mf"><div class="mlbl">UMO</div><input class="ei" value="${esc(r.umo)}" placeholder="e.g. 27"></div>
+      <div class="mf"><div class="mlbl">No. of Bags</div><input class="ei" value="${esc(r.qty)}" placeholder="0"></div>
+      <div class="mf"><div class="mlbl">Weight/Bag (Kgs)</div><input class="ei" value="${esc(r.kgs)}" placeholder="0"></div>
       <div class="mf"><div class="mlbl">Rate ₹/Kg</div><input class="ei" value="${esc(r.rate)}" placeholder="0"></div>
-      <div class="mf full"><div class="mlbl">Amount ₹</div><input class="ei" value="${esc(r.amt)}" placeholder="0" style="font-weight:900;font-size:15px;"></div>
+      <div class="mf full"><div class="mlbl">Amount ₹</div><input class="ei" value="${esc(r.amt)}" placeholder="0" style="font-weight:800;font-size:18px;"></div>
     </div>`;
   const ins=d.querySelectorAll('input');
   ins[0].addEventListener('input',function(){rows[i].name=this.value;});
@@ -367,11 +410,13 @@ function calcAmt(i){
   const qty=parseFloat(r.qty)||0;
   const kgs=parseFloat(r.kgs)||0;
   const rate=parseFloat(r.rate)||0;
-  const totalKg=qty*100+kgs;   // 6*100+86=686 → 686×50=34300 ✓
-  if(totalKg>0&&rate>0){
-    const amt=Math.round(totalKg*rate);
+  
+  // Total = No. of Bags * Weight per Bag * Rate
+  const totalAmt = qty * kgs * rate;
+  
+  if(totalAmt>0){
+    const amt=Math.round(totalAmt);
     r.amt=String(amt);
-    // Update the amt input directly without re-rendering
     const tb=document.getElementById('tbody');
     if(tb.rows[i]){
       const amtInput=tb.rows[i].querySelectorAll('input')[5];
@@ -381,6 +426,18 @@ function calcAmt(i){
     if(mc.children[i]){
       const amtInput=mc.children[i].querySelectorAll('input')[5];
       if(amtInput&&document.activeElement!==amtInput) amtInput.value=amt;
+    }
+  } else {
+    r.amt = '';
+    const tb=document.getElementById('tbody');
+    if(tb.rows[i]){
+      const amtInput=tb.rows[i].querySelectorAll('input')[5];
+      if(amtInput&&document.activeElement!==amtInput) amtInput.value='';
+    }
+    const mc=document.getElementById('mcards');
+    if(mc.children[i]){
+      const amtInput=mc.children[i].querySelectorAll('input')[5];
+      if(amtInput&&document.activeElement!==amtInput) amtInput.value='';
     }
   }
   recalc();
@@ -405,7 +462,7 @@ function delRow(i){
 /* fullRender: only called on add/delete/resize */
 function fullRender(){
   const mob=isMob();
-  document.querySelector('.mobadd').style.display=mob?'block':'none';
+  document.querySelector('.mobadd').style.display=mob?'flex':'none';
   document.getElementById('tbody').innerHTML='';
   document.getElementById('mcards').innerHTML='';
   if(mob){ rows.forEach((_,i)=>document.getElementById('mcards').appendChild(makeMobCard(i))); }
@@ -414,13 +471,16 @@ function fullRender(){
 }
 
 /* ── Reset ── */
-const DEF_ROWS=[{name:'SONA MASOORI',umo:'27',qty:'6',kgs:'86',rate:'50',amt:'34300'}];
+const DEF_ROWS=[{name:'',umo:'',qty:'',kgs:'',rate:'',amt:''}];
 function resetBill(){
-  if(!confirm('Reset all rows to default?'))return;
-  document.getElementById('f-invno').value='913';
-  document.getElementById('f-invyr').value='2025/26';
-  document.getElementById('f-date').value='08/11/25';
-  document.getElementById('f-cust').value='S.N.V SUJITH';
+  if(!confirm('Clear the entire bill?'))return;
+  document.getElementById('f-invno').value='';
+  const today = new Date();
+  const yy = String(today.getFullYear()).slice(-2);
+  const mm = String(today.getMonth()+1).padStart(2,'0');
+  const dd = String(today.getDate()).padStart(2,'0');
+  document.getElementById('f-date').value=`${dd}/${mm}/${yy}`;
+  document.getElementById('f-cust').value='';
   rows=DEF_ROWS.map(r=>({...r}));
   fullRender();toast('Reset ✓');
 }
@@ -447,7 +507,6 @@ function captureBill(){
 
   // Hide UI-only elements
   document.querySelectorAll('.db,.arb,.mobadd').forEach(el=>el.style.visibility='hidden');
-  // Toolbar hide
   document.querySelector('.toolbar').style.visibility='hidden';
 
   // Convert all inputs to spans for clean capture
@@ -455,8 +514,8 @@ function captureBill(){
   const saved=[];
   inputs.forEach(inp=>{
     const span=document.createElement('span');
-    span.textContent=inp.value||inp.placeholder||'';
-    span.style.cssText=`font-family:${getComputedStyle(inp).fontFamily};font-size:${getComputedStyle(inp).fontSize};font-weight:${getComputedStyle(inp).fontWeight};color:#000;display:inline-block;min-width:${inp.offsetWidth}px;`;
+    span.textContent=inp.value||''; // Do not show placeholder in export
+    span.style.cssText=`font-family:${getComputedStyle(inp).fontFamily};font-size:${getComputedStyle(inp).fontSize};font-weight:${getComputedStyle(inp).fontWeight};color:var(--text);display:inline-block;min-width:${inp.offsetWidth}px;text-align:${getComputedStyle(inp).textAlign};`;
     inp.parentNode.insertBefore(span,inp);
     inp.style.display='none';
     saved.push({inp,span});
@@ -494,8 +553,18 @@ function exportPDF(){
 /* ── Init ── */
 rows=DEF_ROWS.map(r=>({...r}));
 fullRender();
+
+// Fix mobile keyboard resize bug: only re-render if width changes
 let rt;
-window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(fullRender,180);});
+let lastWidth = window.innerWidth;
+window.addEventListener('resize',()=>{
+  if(window.innerWidth !== lastWidth) {
+    lastWidth = window.innerWidth;
+    clearTimeout(rt);
+    rt=setTimeout(fullRender,180);
+  }
+});
 </script>
 </body>
 </html>
+
