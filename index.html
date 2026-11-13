@@ -112,6 +112,7 @@ body{
 .crow{border:var(--bd);border-radius:6px;padding:clamp(8px,2vw,12px);font-size:clamp(12px,2.8vw,15px);font-weight:600;margin-bottom:20px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
 .crow .lbl{font-size:clamp(10px,2vw,12px);margin-right:4px;white-space:nowrap;margin-bottom:0;}
 .crow .ei{flex:1;min-width:100px;font-size: clamp(14px, 3vw, 16px); font-weight: 700;}
+.crow .gst{text-transform:uppercase;letter-spacing:.04em;}
 
 /* Table */
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch; border-radius: 6px; border: var(--bd); margin-bottom: 16px;}
@@ -182,19 +183,21 @@ td.ac input.ei{font-weight:700; color: var(--primary);}
   .srow{flex-direction:column;align-items:flex-start; gap: 24px;}
   .igrid{grid-template-columns:1fr 1fr;}
   .icell:nth-child(3){grid-column:1/-1;border-top:var(--bdt);border-right:none;}
+  .crow{flex-direction:column;align-items:stretch;}
+  .crow .lbl{margin-right:0;}
 }
 @media(min-width:601px) and (max-width:768px){
   .tw.dt th,.tw.dt td{font-size:12px;padding:8px 6px;}
 }
 @media print{
-  body{background:#fff;padding:0;font-family:var(--fn);} 
+  body{background:#fff;padding:0;font-family:var(--fn);}
   #bill{box-shadow:none;width:100%;border: none; padding: 0;}
   .toolbar,.db,.arb,.mobadd{display:none!important;}
   .mcards{display:none!important;}
   .tw.dt{display:block!important; border: 1.5px solid #000; border-radius: 0; margin-bottom: 0;}
   .ei{border-bottom:none!important;background:transparent!important; color: #000 !important;}
   #toast{display:none;}
-  
+
   /* Make sure borders are sharp for print */
   :root {
     --bd-color: #000;
@@ -254,10 +257,12 @@ td.ac input.ei{font-weight:700; color: var(--primary);}
     </div>
   </div>
 
-  <!-- Customer EDITABLE -->
+  <!-- Customer EDITABLE: SRI + GSTIN -->
   <div class="crow">
     <span class="lbl">SRI :</span>
     <input class="ei" id="f-cust" value="" style="flex:1;min-width:100px;">
+    <span class="lbl">GSTIN :</span>
+    <input class="ei gst" id="f-gstin" value="" placeholder="Enter GSTIN" style="flex:1;min-width:100px;">
   </div>
 
   <!-- Desktop table -->
@@ -265,18 +270,17 @@ td.ac input.ei{font-weight:700; color: var(--primary);}
     <table>
       <thead>
         <tr>
-          <th style="width:28%;text-align:left;">Description</th>
-          <th style="width:10%;">UMO</th>
-          <th style="width:11%;">No. of<br>Bags</th>
-          <th style="width:11%;">Weight/Bag<br>(Kgs)</th>
-          <th style="width:12%;">Rate<br>₹/Kg</th>
-          <th style="width:20%;">Amount ₹</th>
+          <th style="width:30%;text-align:left;">Description</th>
+          <th style="width:13%;">UMO<br>(No. of Bags)</th>
+          <th style="width:17%;">Weight/Bag<br>(Kgs)</th>
+          <th style="width:16%;">Rate<br>₹/Kg</th>
+          <th style="width:16%;">Amount ₹</th>
           <th style="width:8%;">✕</th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
       <tfoot>
-        <tr><td colspan="7" style="padding:4px 6px;border-top:var(--bdt);">
+        <tr><td colspan="6" style="padding:4px 6px;border-top:var(--bdt);">
           <button class="arb" onclick="addRow()">＋ Add Item Row</button>
         </td></tr>
       </tfoot>
@@ -335,46 +339,32 @@ function n2w(n){
   return r.trim();
 }
 
-/* ── Row state ── */
+/* ── Row state (UMO = number of bags) ── */
 let rows=[];
 const isMob=()=>window.innerWidth<=600;
 
-/* ── Render rows (DOES NOT WIPE FOCUSED INPUT) ── */
-function renderDesk(){
-  const tb=document.getElementById('tbody');
-  if(tb.rows.length!==rows.length){
-    tb.innerHTML='';
-    rows.forEach((_,i)=>tb.appendChild(makeDesktopRow(i)));
-  }
-}
+/* ── Desktop row ── */
 function makeDesktopRow(i){
   const r=rows[i];
   const tr=document.createElement('tr');
   tr.innerHTML=`
     <td><input class="ei" placeholder="Item name" value="${esc(r.name)}"></td>
-    <td><input class="ei" placeholder="e.g. 27" value="${esc(r.umo)}" style="width:85%;text-align:center;"></td>
-    <td><input class="ei" placeholder="0"  value="${esc(r.qty)}" style="width:85%;text-align:center;"></td>
-    <td><input class="ei" placeholder="0"  value="${esc(r.kgs)}" style="width:85%;text-align:center;"></td>
-    <td><input class="ei" placeholder="0"  value="${esc(r.rate)}" style="width:85%;text-align:center;"></td>
+    <td><input class="ei" placeholder="0" value="${esc(r.umo)}" style="width:85%;text-align:center;"></td>
+    <td><input class="ei" placeholder="0" value="${esc(r.kgs)}" style="width:85%;text-align:center;"></td>
+    <td><input class="ei" placeholder="0" value="${esc(r.rate)}" style="width:85%;text-align:center;"></td>
     <td class="ac"><input class="ei" placeholder="0" value="${esc(r.amt)}" style="width:100%;text-align:center;font-weight:700;"></td>
     <td><button class="db" data-i="${i}">✕</button></td>`;
   const ins=tr.querySelectorAll('input');
   ins[0].addEventListener('input',function(){rows[i].name=this.value;});
-  ins[1].addEventListener('input',function(){rows[i].umo=this.value;});
-  ins[2].addEventListener('input',function(){rows[i].qty=this.value;calcAmt(i);});
-  ins[3].addEventListener('input',function(){rows[i].kgs=this.value;calcAmt(i);});
-  ins[4].addEventListener('input',function(){rows[i].rate=this.value;calcAmt(i);});
-  ins[5].addEventListener('input',function(){rows[i].amt=this.value;recalc();});
+  ins[1].addEventListener('input',function(){rows[i].umo=this.value;calcAmt(i);});
+  ins[2].addEventListener('input',function(){rows[i].kgs=this.value;calcAmt(i);});
+  ins[3].addEventListener('input',function(){rows[i].rate=this.value;calcAmt(i);});
+  ins[4].addEventListener('input',function(){rows[i].amt=this.value;recalc();});
   tr.querySelector('.db').addEventListener('click',()=>delRow(i));
   return tr;
 }
 
-function renderMob(){
-  const wrap=document.getElementById('mcards');
-  if(wrap.children.length===rows.length) return; 
-  wrap.innerHTML='';
-  rows.forEach((_,i)=>wrap.appendChild(makeMobCard(i)));
-}
+/* ── Mobile card ── */
 function makeMobCard(i){
   const r=rows[i];
   const d=document.createElement('div');
@@ -385,60 +375,42 @@ function makeMobCard(i){
       <button class="db" data-i="${i}">✕</button>
     </div>
     <div class="mbody">
-      <div class="mf"><div class="mlbl">UMO</div><input class="ei" value="${esc(r.umo)}" placeholder="e.g. 27"></div>
-      <div class="mf"><div class="mlbl">No. of Bags</div><input class="ei" value="${esc(r.qty)}" placeholder="0"></div>
+      <div class="mf"><div class="mlbl">UMO (No. of Bags)</div><input class="ei" value="${esc(r.umo)}" placeholder="0"></div>
       <div class="mf"><div class="mlbl">Weight/Bag (Kgs)</div><input class="ei" value="${esc(r.kgs)}" placeholder="0"></div>
       <div class="mf"><div class="mlbl">Rate ₹/Kg</div><input class="ei" value="${esc(r.rate)}" placeholder="0"></div>
       <div class="mf full"><div class="mlbl">Amount ₹</div><input class="ei" value="${esc(r.amt)}" placeholder="0" style="font-weight:800;font-size:18px;"></div>
     </div>`;
   const ins=d.querySelectorAll('input');
   ins[0].addEventListener('input',function(){rows[i].name=this.value;});
-  ins[1].addEventListener('input',function(){rows[i].umo=this.value;});
-  ins[2].addEventListener('input',function(){rows[i].qty=this.value;calcAmt(i);});
-  ins[3].addEventListener('input',function(){rows[i].kgs=this.value;calcAmt(i);});
-  ins[4].addEventListener('input',function(){rows[i].rate=this.value;calcAmt(i);});
-  ins[5].addEventListener('input',function(){rows[i].amt=this.value;recalc();});
+  ins[1].addEventListener('input',function(){rows[i].umo=this.value;calcAmt(i);});
+  ins[2].addEventListener('input',function(){rows[i].kgs=this.value;calcAmt(i);});
+  ins[3].addEventListener('input',function(){rows[i].rate=this.value;calcAmt(i);});
+  ins[4].addEventListener('input',function(){rows[i].amt=this.value;recalc();});
   d.querySelector('.db').addEventListener('click',()=>delRow(i));
   return d;
 }
 
 function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;');}
 
-/* ── calcAmt: update ONLY the amount input in that row (no DOM rebuild) ── */
+/* ── calcAmt: Amount = UMO (bags) × Weight/Bag × Rate; updates only the amount input ── */
 function calcAmt(i){
   const r=rows[i];
-  const qty=parseFloat(r.qty)||0;
+  const umo=parseFloat(r.umo)||0;
   const kgs=parseFloat(r.kgs)||0;
   const rate=parseFloat(r.rate)||0;
-  
-  // Total = No. of Bags * Weight per Bag * Rate
-  const totalAmt = qty * kgs * rate;
-  
-  if(totalAmt>0){
-    const amt=Math.round(totalAmt);
-    r.amt=String(amt);
-    const tb=document.getElementById('tbody');
-    if(tb.rows[i]){
-      const amtInput=tb.rows[i].querySelectorAll('input')[5];
-      if(amtInput&&document.activeElement!==amtInput) amtInput.value=amt;
-    }
-    const mc=document.getElementById('mcards');
-    if(mc.children[i]){
-      const amtInput=mc.children[i].querySelectorAll('input')[5];
-      if(amtInput&&document.activeElement!==amtInput) amtInput.value=amt;
-    }
-  } else {
-    r.amt = '';
-    const tb=document.getElementById('tbody');
-    if(tb.rows[i]){
-      const amtInput=tb.rows[i].querySelectorAll('input')[5];
-      if(amtInput&&document.activeElement!==amtInput) amtInput.value='';
-    }
-    const mc=document.getElementById('mcards');
-    if(mc.children[i]){
-      const amtInput=mc.children[i].querySelectorAll('input')[5];
-      if(amtInput&&document.activeElement!==amtInput) amtInput.value='';
-    }
+  const total=umo*kgs*rate;
+  const val = total>0 ? String(Math.round(total)) : '';
+  r.amt=val;
+
+  const tb=document.getElementById('tbody');
+  if(tb.rows[i]){
+    const a=tb.rows[i].querySelectorAll('input')[4];
+    if(a&&document.activeElement!==a) a.value=val;
+  }
+  const mc=document.getElementById('mcards');
+  if(mc.children[i]){
+    const a=mc.children[i].querySelectorAll('input')[4];
+    if(a&&document.activeElement!==a) a.value=val;
   }
   recalc();
 }
@@ -451,7 +423,7 @@ function recalc(){
 }
 
 function addRow(){
-  rows.push({name:'',umo:'',qty:'',kgs:'',rate:'',amt:''});
+  rows.push({name:'',umo:'',kgs:'',rate:'',amt:''});
   fullRender();
 }
 function delRow(i){
@@ -471,7 +443,7 @@ function fullRender(){
 }
 
 /* ── Reset ── */
-const DEF_ROWS=[{name:'',umo:'',qty:'',kgs:'',rate:'',amt:''}];
+const DEF_ROWS=[{name:'',umo:'',kgs:'',rate:'',amt:''}];
 function resetBill(){
   if(!confirm('Clear the entire bill?'))return;
   document.getElementById('f-invno').value='';
@@ -481,6 +453,7 @@ function resetBill(){
   const dd = String(today.getDate()).padStart(2,'0');
   document.getElementById('f-date').value=`${dd}/${mm}/${yy}`;
   document.getElementById('f-cust').value='';
+  document.getElementById('f-gstin').value='';
   rows=DEF_ROWS.map(r=>({...r}));
   fullRender();toast('Reset ✓');
 }
@@ -497,7 +470,6 @@ function captureBill(){
   toast('Generating…');
   const bill=document.getElementById('bill');
 
-  // Ensure desktop table rendered
   const mc=document.getElementById('mcards');
   const dt=document.querySelector('.tw.dt');
   mc.style.display='none';
@@ -505,16 +477,14 @@ function captureBill(){
   document.getElementById('tbody').innerHTML='';
   rows.forEach((_,i)=>document.getElementById('tbody').appendChild(makeDesktopRow(i)));
 
-  // Hide UI-only elements
   document.querySelectorAll('.db,.arb,.mobadd').forEach(el=>el.style.visibility='hidden');
   document.querySelector('.toolbar').style.visibility='hidden';
 
-  // Convert all inputs to spans for clean capture
   const inputs=bill.querySelectorAll('input.ei');
   const saved=[];
   inputs.forEach(inp=>{
     const span=document.createElement('span');
-    span.textContent=inp.value||''; // Do not show placeholder in export
+    span.textContent=inp.value||'';
     span.style.cssText=`font-family:${getComputedStyle(inp).fontFamily};font-size:${getComputedStyle(inp).fontSize};font-weight:${getComputedStyle(inp).fontWeight};color:var(--text);display:inline-block;min-width:${inp.offsetWidth}px;text-align:${getComputedStyle(inp).textAlign};`;
     inp.parentNode.insertBefore(span,inp);
     inp.style.display='none';
@@ -522,7 +492,6 @@ function captureBill(){
   });
 
   return html2canvas(bill,{scale:3,useCORS:true,backgroundColor:'#ffffff',logging:false}).then(cv=>{
-    // Restore
     saved.forEach(({inp,span})=>{inp.style.display='';span.remove();});
     document.querySelectorAll('.db,.arb,.mobadd').forEach(el=>el.style.visibility='');
     document.querySelector('.toolbar').style.visibility='';
@@ -554,7 +523,6 @@ function exportPDF(){
 rows=DEF_ROWS.map(r=>({...r}));
 fullRender();
 
-// Fix mobile keyboard resize bug: only re-render if width changes
 let rt;
 let lastWidth = window.innerWidth;
 window.addEventListener('resize',()=>{
@@ -567,4 +535,3 @@ window.addEventListener('resize',()=>{
 </script>
 </body>
 </html>
-
